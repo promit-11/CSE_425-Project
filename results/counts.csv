@@ -1,0 +1,12 @@
+ID,Category,train,validation,test
+0,Live,3932,825,1787
+1,Photo,847,201,312
+2,Poster,711,158,496
+3,A4,835,130,560
+4,Face mask,813,151,378
+5,Upper body mask,747,132,544
+6,Region mask,801,171,336
+7,PC,700,175,546
+8,Pad,762,169,335
+9,Phone,807,190,400
+10,3D mask,1044,198,306

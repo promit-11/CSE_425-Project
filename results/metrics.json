@@ -1,0 +1,841 @@
+{
+  "status": "CelebA-Spoof | image-level evaluation",
+  "threshold": 0.549,
+  "BPCER": 0.10912143256855064,
+  "APCER": 0.2950391644908616,
+  "ACER": 0.2020802985297061,
+  "APCER3D": 0.16666666666666666,
+  "mask_rejection": 0.8333333333333334,
+  "live": {
+    "n": 1787,
+    "errors": 195,
+    "rate": 0.10912143256855064
+  },
+  "attack": {
+    "n": 4213,
+    "errors": 1243,
+    "rate": 0.2950391644908616
+  },
+  "groups": {
+    "Print": {
+      "n": 1368,
+      "errors": 390,
+      "rate": 0.2850877192982456
+    },
+    "Paper cut": {
+      "n": 1258,
+      "errors": 340,
+      "rate": 0.2702702702702703
+    },
+    "Replay": {
+      "n": 1281,
+      "errors": 462,
+      "rate": 0.36065573770491804
+    },
+    "3D mask": {
+      "n": 306,
+      "errors": 51,
+      "rate": 0.16666666666666666
+    }
+  },
+  "subtypes": {
+    "Photo": {
+      "n": 312,
+      "errors": 53,
+      "rate": 0.16987179487179488
+    },
+    "Poster": {
+      "n": 496,
+      "errors": 115,
+      "rate": 0.2318548387096774
+    },
+    "A4": {
+      "n": 560,
+      "errors": 222,
+      "rate": 0.3964285714285714
+    },
+    "Face mask": {
+      "n": 378,
+      "errors": 83,
+      "rate": 0.21957671957671956
+    },
+    "Upper body mask": {
+      "n": 544,
+      "errors": 228,
+      "rate": 0.41911764705882354
+    },
+    "Region mask": {
+      "n": 336,
+      "errors": 29,
+      "rate": 0.08630952380952381
+    },
+    "PC": {
+      "n": 546,
+      "errors": 315,
+      "rate": 0.5769230769230769
+    },
+    "Pad": {
+      "n": 335,
+      "errors": 75,
+      "rate": 0.22388059701492538
+    },
+    "Phone": {
+      "n": 400,
+      "errors": 72,
+      "rate": 0.18
+    },
+    "3D mask": {
+      "n": 306,
+      "errors": 51,
+      "rate": 0.16666666666666666
+    }
+  },
+  "accuracy": 0.7603333333333333,
+  "confusion_actual_rows_attack_live": [
+    [
+      2970,
+      1243
+    ],
+    [
+      195,
+      1592
+    ]
+  ],
+  "print_gap_pp": -11.842105263157896,
+  "replay_gap_pp": -19.398907103825138,
+  "mask_share": 0.07263232850700213,
+  "parameters": 36129,
+  "freeze": {
+    "signature": "0edb52095ef391da9c7160251b1218460dd368b918e1c94c9151382d4a895196",
+    "config": {
+      "seed": 425,
+      "epochs": 30,
+      "patience": 10,
+      "lr": 0.001,
+      "batch": 64,
+      "pack": "a40362c49ce820aff69c7a178b3479a81124d5d6b4630932cbff7efb52d6a3a7",
+      "pipeline": "celeb425-v1"
+    },
+    "weights_sha256": "4a862d7aaa6692744ebd0c6b34e1169033c45fbc7900fac6a142505b2a7135eb",
+    "threshold": 0.549,
+    "best_epoch": 30,
+    "val": {
+      "epoch": 30,
+      "train_BCE": 0.10469104005988612,
+      "val_BCE": 0.17116181268692016,
+      "tau": 0.549,
+      "BPCER": 0.055757575757575756,
+      "APCER": 0.06507462686567164,
+      "ACER": 0.0604161013116237,
+      "cost": 166975
+    },
+    "stop_epoch": 30,
+    "stop_reason": "epoch limit",
+    "history": [
+      {
+        "epoch": 1,
+        "train_BCE": 0.45248027334998914,
+        "val_BCE": 0.40094192724227906,
+        "tau": 0.581,
+        "BPCER": 0.1696969696969697,
+        "APCER": 0.14029850746268657,
+        "ACER": 0.15499773857982813,
+        "cost": 428375,
+        "stale": 0,
+        "seconds": 4.72
+      },
+      {
+        "epoch": 2,
+        "train_BCE": 0.33809731123904224,
+        "val_BCE": 0.31016134452819827,
+        "tau": 0.38,
+        "BPCER": 0.16484848484848486,
+        "APCER": 0.1044776119402985,
+        "ACER": 0.1346630483943917,
+        "cost": 372175,
+        "stale": 0,
+        "seconds": 3.24
+      },
+      {
+        "epoch": 3,
+        "train_BCE": 0.3089572641092277,
+        "val_BCE": 0.2952626075744629,
+        "tau": 0.561,
+        "BPCER": 0.16121212121212122,
+        "APCER": 0.08955223880597014,
+        "ACER": 0.1253821800090457,
+        "cost": 346525,
+        "stale": 0,
+        "seconds": 2.98
+      },
+      {
+        "epoch": 4,
+        "train_BCE": 0.27349919395671707,
+        "val_BCE": 0.29639556035995485,
+        "tau": 0.553,
+        "BPCER": 0.11515151515151516,
+        "APCER": 0.10805970149253731,
+        "ACER": 0.11160560832202623,
+        "cost": 308450,
+        "stale": 0,
+        "seconds": 2.98
+      },
+      {
+        "epoch": 5,
+        "train_BCE": 0.2571849656724485,
+        "val_BCE": 0.26769727334976195,
+        "tau": 0.239,
+        "BPCER": 0.11151515151515151,
+        "APCER": 0.11283582089552238,
+        "ACER": 0.11217548620533695,
+        "cost": 310025,
+        "stale": 1,
+        "seconds": 3.0
+      },
+      {
+        "epoch": 6,
+        "train_BCE": 0.24843008545391043,
+        "val_BCE": 0.27997409744262697,
+        "tau": 0.212,
+        "BPCER": 0.1478787878787879,
+        "APCER": 0.0817910447761194,
+        "ACER": 0.11483491632745364,
+        "cost": 317375,
+        "stale": 2,
+        "seconds": 3.02
+      },
+      {
+        "epoch": 7,
+        "train_BCE": 0.2314995529900214,
+        "val_BCE": 0.2641299970626831,
+        "tau": 0.654,
+        "BPCER": 0.14181818181818182,
+        "APCER": 0.06746268656716418,
+        "ACER": 0.104640434192673,
+        "cost": 289200,
+        "stale": 0,
+        "seconds": 3.0
+      },
+      {
+        "epoch": 8,
+        "train_BCE": 0.2235824825719194,
+        "val_BCE": 0.250822571849823,
+        "tau": 0.235,
+        "BPCER": 0.11757575757575757,
+        "APCER": 0.0853731343283582,
+        "ACER": 0.10147444595205789,
+        "cost": 280450,
+        "stale": 0,
+        "seconds": 3.0
+      },
+      {
+        "epoch": 9,
+        "train_BCE": 0.21009272679963484,
+        "val_BCE": 0.25758632946014404,
+        "tau": 0.159,
+        "BPCER": 0.12121212121212122,
+        "APCER": 0.08358208955223881,
+        "ACER": 0.10239710538218001,
+        "cost": 283000,
+        "stale": 1,
+        "seconds": 3.02
+      },
+      {
+        "epoch": 10,
+        "train_BCE": 0.2180328599730475,
+        "val_BCE": 0.2231965817451477,
+        "tau": 0.606,
+        "BPCER": 0.1296969696969697,
+        "APCER": 0.061492537313432835,
+        "ACER": 0.09559475350520127,
+        "cost": 264200,
+        "stale": 0,
+        "seconds": 3.32
+      },
+      {
+        "epoch": 11,
+        "train_BCE": 0.20575816680346046,
+        "val_BCE": 0.2351055986404419,
+        "tau": 0.561,
+        "BPCER": 0.10787878787878788,
+        "APCER": 0.08716417910447762,
+        "ACER": 0.09752148349163275,
+        "cost": 269525,
+        "stale": 1,
+        "seconds": 3.05
+      },
+      {
+        "epoch": 12,
+        "train_BCE": 0.19940108270401835,
+        "val_BCE": 0.23044249324798585,
+        "tau": 0.141,
+        "BPCER": 0.08242424242424243,
+        "APCER": 0.09253731343283582,
+        "ACER": 0.08748077792853912,
+        "cost": 241775,
+        "stale": 0,
+        "seconds": 3.03
+      },
+      {
+        "epoch": 13,
+        "train_BCE": 0.1856687385391738,
+        "val_BCE": 0.20875973072052,
+        "tau": 0.2,
+        "BPCER": 0.07515151515151515,
+        "APCER": 0.08298507462686568,
+        "ACER": 0.07906829488919041,
+        "cost": 218525,
+        "stale": 0,
+        "seconds": 3.03
+      },
+      {
+        "epoch": 14,
+        "train_BCE": 0.1943500339860707,
+        "val_BCE": 0.21702303733825684,
+        "tau": 0.535,
+        "BPCER": 0.08484848484848485,
+        "APCER": 0.0817910447761194,
+        "ACER": 0.08331976481230213,
+        "cost": 230275,
+        "stale": 1,
+        "seconds": 3.03
+      },
+      {
+        "epoch": 15,
+        "train_BCE": 0.17694698894944863,
+        "val_BCE": 0.20059445633888245,
+        "tau": 0.478,
+        "BPCER": 0.08,
+        "APCER": 0.07343283582089552,
+        "ACER": 0.07671641791044775,
+        "cost": 212025,
+        "stale": 0,
+        "seconds": 3.07
+      },
+      {
+        "epoch": 16,
+        "train_BCE": 0.16916503920854356,
+        "val_BCE": 0.19134068250656128,
+        "tau": 0.271,
+        "BPCER": 0.07515151515151515,
+        "APCER": 0.07940298507462687,
+        "ACER": 0.07727725011307102,
+        "cost": 213575,
+        "stale": 1,
+        "seconds": 3.06
+      },
+      {
+        "epoch": 17,
+        "train_BCE": 0.16026266956539967,
+        "val_BCE": 0.1873926766395569,
+        "tau": 0.326,
+        "BPCER": 0.1006060606060606,
+        "APCER": 0.056716417910447764,
+        "ACER": 0.07866123925825419,
+        "cost": 217400,
+        "stale": 2,
+        "seconds": 3.05
+      },
+      {
+        "epoch": 18,
+        "train_BCE": 0.17009763847699672,
+        "val_BCE": 0.18360608253479005,
+        "tau": 0.329,
+        "BPCER": 0.07636363636363637,
+        "APCER": 0.07402985074626865,
+        "ACER": 0.07519674355495251,
+        "cost": 207825,
+        "stale": 0,
+        "seconds": 3.06
+      },
+      {
+        "epoch": 19,
+        "train_BCE": 0.15918699177625487,
+        "val_BCE": 0.21047657566070557,
+        "tau": 0.168,
+        "BPCER": 0.08969696969696969,
+        "APCER": 0.060298507462686564,
+        "ACER": 0.07499773857982812,
+        "cost": 207275,
+        "stale": 0,
+        "seconds": 3.06
+      },
+      {
+        "epoch": 20,
+        "train_BCE": 0.15107832172208255,
+        "val_BCE": 0.18093860692977906,
+        "tau": 0.271,
+        "BPCER": 0.08242424242424243,
+        "APCER": 0.05432835820895522,
+        "ACER": 0.06837630031659883,
+        "cost": 188975,
+        "stale": 0,
+        "seconds": 3.1
+      },
+      {
+        "epoch": 21,
+        "train_BCE": 0.14314742109591053,
+        "val_BCE": 0.1710166919708252,
+        "tau": 0.287,
+        "BPCER": 0.06787878787878789,
+        "APCER": 0.05970149253731343,
+        "ACER": 0.06379014020805066,
+        "cost": 176300,
+        "stale": 0,
+        "seconds": 3.1
+      },
+      {
+        "epoch": 22,
+        "train_BCE": 0.1375188496283903,
+        "val_BCE": 0.16484415187835694,
+        "tau": 0.363,
+        "BPCER": 0.06545454545454546,
+        "APCER": 0.06328358208955225,
+        "ACER": 0.06436906377204885,
+        "cost": 177900,
+        "stale": 1,
+        "seconds": 3.08
+      },
+      {
+        "epoch": 23,
+        "train_BCE": 0.13692590906124472,
+        "val_BCE": 0.18147579212188722,
+        "tau": 0.14,
+        "BPCER": 0.06545454545454546,
+        "APCER": 0.07701492537313433,
+        "ACER": 0.0712347354138399,
+        "cost": 196875,
+        "stale": 2,
+        "seconds": 3.09
+      },
+      {
+        "epoch": 24,
+        "train_BCE": 0.12897979615703106,
+        "val_BCE": 0.16125858201980592,
+        "tau": 0.335,
+        "BPCER": 0.0703030303030303,
+        "APCER": 0.060298507462686564,
+        "ACER": 0.06530076888285843,
+        "cost": 180475,
+        "stale": 3,
+        "seconds": 3.12
+      },
+      {
+        "epoch": 25,
+        "train_BCE": 0.12449324761011052,
+        "val_BCE": 0.173071910572052,
+        "tau": 0.411,
+        "BPCER": 0.06424242424242424,
+        "APCER": 0.07164179104477612,
+        "ACER": 0.06794210764360017,
+        "cost": 187775,
+        "stale": 4,
+        "seconds": 3.14
+      },
+      {
+        "epoch": 26,
+        "train_BCE": 0.1248396460942695,
+        "val_BCE": 0.16340859365463256,
+        "tau": 0.393,
+        "BPCER": 0.05454545454545454,
+        "APCER": 0.07044776119402985,
+        "ACER": 0.06249660786974219,
+        "cost": 172725,
+        "stale": 0,
+        "seconds": 3.13
+      },
+      {
+        "epoch": 27,
+        "train_BCE": 0.11888447416823192,
+        "val_BCE": 0.15894096717834472,
+        "tau": 0.378,
+        "BPCER": 0.06060606060606061,
+        "APCER": 0.06507462686567164,
+        "ACER": 0.06284034373586612,
+        "cost": 173675,
+        "stale": 1,
+        "seconds": 3.13
+      },
+      {
+        "epoch": 28,
+        "train_BCE": 0.11849329794026463,
+        "val_BCE": 0.1765372609138489,
+        "tau": 0.443,
+        "BPCER": 0.05818181818181818,
+        "APCER": 0.0662686567164179,
+        "ACER": 0.062225237449118044,
+        "cost": 171975,
+        "stale": 0,
+        "seconds": 3.14
+      },
+      {
+        "epoch": 29,
+        "train_BCE": 0.1138053873706156,
+        "val_BCE": 0.18397190284729004,
+        "tau": 0.144,
+        "BPCER": 0.06666666666666667,
+        "APCER": 0.07164179104477612,
+        "ACER": 0.0691542288557214,
+        "cost": 191125,
+        "stale": 1,
+        "seconds": 3.17
+      },
+      {
+        "epoch": 30,
+        "train_BCE": 0.10469104005988612,
+        "val_BCE": 0.17116181268692016,
+        "tau": 0.549,
+        "BPCER": 0.055757575757575756,
+        "APCER": 0.06507462686567164,
+        "ACER": 0.0604161013116237,
+        "cost": 166975,
+        "stale": 0,
+        "seconds": 3.19
+      }
+    ],
+    "device": "cuda",
+    "torch": "2.14.1+cu130"
+  },
+  "audit": {
+    "annotation_audit": {
+      "test": {
+        "binary_live": 0,
+        "coherent": true,
+        "excluded": 0,
+        "reasons": {},
+        "total": 67170
+      },
+      "train": {
+        "binary_live": 0,
+        "coherent": true,
+        "excluded": 2022,
+        "reasons": {
+          "folder vs subtype": 2022
+        },
+        "total": 494405
+      }
+    },
+    "binary_live_flag": 0,
+    "box_mode": "xywh224",
+    "counts": {
+      "test": {
+        "attacks": 4213,
+        "live": 1787,
+        "n": 6000,
+        "subjects": 941,
+        "types": [
+          1787,
+          312,
+          496,
+          560,
+          378,
+          544,
+          336,
+          546,
+          335,
+          400,
+          306
+        ]
+      },
+      "train": {
+        "attacks": 8067,
+        "live": 3932,
+        "n": 11999,
+        "subjects": 5754,
+        "types": [
+          3932,
+          847,
+          711,
+          835,
+          813,
+          747,
+          801,
+          700,
+          762,
+          807,
+          1044
+        ]
+      },
+      "validation": {
+        "attacks": 1675,
+        "live": 825,
+        "n": 2500,
+        "subjects": 828,
+        "types": [
+          825,
+          201,
+          158,
+          130,
+          151,
+          132,
+          171,
+          175,
+          169,
+          190,
+          198
+        ]
+      }
+    },
+    "cross_split_dedup": {
+      "constant_intensity_matches": 0,
+      "criterion": "SHA-256 of 112x112 RGB bytes",
+      "live_vs_attack_disagreements": 0,
+      "pairs": {
+        "train matched validation": 1
+      },
+      "priority": [
+        "test",
+        "validation",
+        "train"
+      ],
+      "removed": 1,
+      "subtype_disagreements": 0
+    },
+    "demo": false,
+    "excluded": {
+      "test": {},
+      "train": {
+        "cross-split duplicate": 1
+      },
+      "validation": {}
+    },
+    "limits": [
+      12000,
+      2500,
+      6000
+    ],
+    "metadata_sha256": {
+      "test_label.json": "5024238665680fd6df3a1b4b1cf00b75cc60386e6c6978822df86cfe794bd14d",
+      "train_label.json": "fe96b85f575b98d7c231cbf24eb249014b57e95a9f7c1ebd3624034c30d7a30a"
+    },
+    "overlap_exclusions": {
+      "train": 216
+    },
+    "overlap_id_count": 3,
+    "seed": 425,
+    "selected": {
+      "test": {
+        "attacks": 4213,
+        "live": 1787,
+        "n": 6000,
+        "subjects": 941,
+        "types": [
+          1787,
+          312,
+          496,
+          560,
+          378,
+          544,
+          336,
+          546,
+          335,
+          400,
+          306
+        ]
+      },
+      "train": {
+        "attacks": 8067,
+        "live": 3933,
+        "n": 12000,
+        "subjects": 5754,
+        "types": [
+          3933,
+          847,
+          711,
+          835,
+          813,
+          747,
+          801,
+          700,
+          762,
+          807,
+          1044
+        ]
+      },
+      "validation": {
+        "attacks": 1675,
+        "live": 825,
+        "n": 2500,
+        "subjects": 828,
+        "types": [
+          825,
+          201,
+          158,
+          130,
+          151,
+          132,
+          171,
+          175,
+          169,
+          190,
+          198
+        ]
+      }
+    },
+    "source_counts": {
+      "test": {
+        "attacks": 47247,
+        "live": 19923,
+        "n": 67170,
+        "subjects": 1004,
+        "types": [
+          19923,
+          3600,
+          5421,
+          6083,
+          4287,
+          6097,
+          3530,
+          6477,
+          3659,
+          4483,
+          3610
+        ]
+      },
+      "train": {
+        "attacks": 293483,
+        "live": 144037,
+        "n": 437520,
+        "subjects": 7279,
+        "types": [
+          144037,
+          31314,
+          27559,
+          29012,
+          30156,
+          26792,
+          29578,
+          25664,
+          29395,
+          27759,
+          36254
+        ]
+      },
+      "validation": {
+        "attacks": 36281,
+        "live": 18366,
+        "n": 54647,
+        "subjects": 910,
+        "types": [
+          18366,
+          4233,
+          3662,
+          2764,
+          3491,
+          3335,
+          3707,
+          3386,
+          3653,
+          3768,
+          4282
+        ]
+      }
+    },
+    "validation": "Seeded 1/9 train-ID holdout. Shared IDs: 3. Excluded 216 train and 0 validation rows before sampling. Test IDs retained. Label rows omitted (train/val/test): 2022/0/0.",
+    "version": "celeb425-v1",
+    "within_split_by_split": {
+      "test": 0,
+      "train": 3,
+      "validation": 0
+    },
+    "within_split_duplicates": 3
+  },
+  "examples": [
+    {
+      "code": "L1",
+      "category": "live",
+      "status": "Rejected live",
+      "error": true,
+      "score": 0.5453276038169861,
+      "decision": "attack",
+      "zone": "upper right",
+      "mean_activation": 0.29802754521369934,
+      "brightness": 0.4970265189409097,
+      "contrast": 0.1680840268323347
+    },
+    {
+      "code": "L2",
+      "category": "live",
+      "status": "Rejected live",
+      "error": true,
+      "score": 0.5449033975601196,
+      "decision": "attack",
+      "zone": "upper right",
+      "mean_activation": 0.18631324172019958,
+      "brightness": 0.5260052979525143,
+      "contrast": 0.19756084132385154
+    },
+    {
+      "code": "L3",
+      "category": "live",
+      "status": "Rejected live",
+      "error": true,
+      "score": 0.5410887598991394,
+      "decision": "attack",
+      "zone": "upper left",
+      "mean_activation": 0.3972238302230835,
+      "brightness": 0.5286828272975858,
+      "contrast": 0.18474917830692808
+    },
+    {
+      "code": "L4",
+      "category": "live",
+      "status": "Rejected live",
+      "error": true,
+      "score": 0.5381907820701599,
+      "decision": "attack",
+      "zone": "upper middle",
+      "mean_activation": 0.23761028051376343,
+      "brightness": 0.5201767165199412,
+      "contrast": 0.24781267347588842
+    },
+    {
+      "code": "M1",
+      "category": "mask",
+      "status": "Accepted mask",
+      "error": true,
+      "score": 0.5690491199493408,
+      "decision": "live",
+      "zone": "upper left",
+      "mean_activation": 0.19723518192768097,
+      "brightness": 0.40445959633853545,
+      "contrast": 0.23572882183276928
+    },
+    {
+      "code": "M2",
+      "category": "mask",
+      "status": "Accepted mask",
+      "error": true,
+      "score": 0.5821691751480103,
+      "decision": "live",
+      "zone": "lower right",
+      "mean_activation": 0.12378320842981339,
+      "brightness": 0.27776902427637723,
+      "contrast": 0.1520320046482592
+    },
+    {
+      "code": "M3",
+      "category": "mask",
+      "status": "Accepted mask",
+      "error": true,
+      "score": 0.5920291543006897,
+      "decision": "live",
+      "zone": "lower right",
+      "mean_activation": 0.11796754598617554,
+      "brightness": 0.3634298511071095,
+      "contrast": 0.21526525275555167
+    },
+    {
+      "code": "M4",
+      "category": "mask",
+      "status": "Accepted mask",
+      "error": true,
+      "score": 0.597003698348999,
+      "decision": "live",
+      "zone": "lower middle",
+      "mean_activation": 0.12430447340011597,
+      "brightness": 0.42540589152327596,
+      "contrast": 0.23003909742225415
+    }
+  ]
+}

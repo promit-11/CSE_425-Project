@@ -1,0 +1,17 @@
+Group or subtype,Errors,N,Error rate
+Genuine rejected,195,1787,10.912%
+All attacks accepted,1243,4213,29.504%
+Print,390,1368,28.509%
+Paper cut,340,1258,27.027%
+Replay,462,1281,36.066%
+3D mask,51,306,16.667%
+Photo,53,312,16.987%
+Poster,115,496,23.185%
+A4,222,560,39.643%
+Face mask,83,378,21.958%
+Upper body mask,228,544,41.912%
+Region mask,29,336,8.631%
+PC,315,546,57.692%
+Pad,75,335,22.388%
+Phone,72,400,18.000%
+3D mask,51,306,16.667%

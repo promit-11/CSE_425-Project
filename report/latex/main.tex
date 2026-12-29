@@ -1,0 +1,483 @@
+% Team copy. Includes student contact details. Figures contain activation maps only.
+% Compile main.tex with pdfLaTeX, BibTeX, pdfLaTeX, pdfLaTeX.
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Face Liveness Detection with 3D-Mask Rejection on CelebA-Spoof},
+pdfauthor={Promit Dey Sarker Arjan, Shamiha Ahmed, MD. Eftihaz Hossain Miah, Nandini Das Jhumu, Shibly Nomany Khan}}
+\graphicspath{{figures/}}
+\newcommand{\bp}{\mathrm{BPCER}}
+\newcommand{\ap}{\mathrm{APCER}}
+\newcommand{\ac}{\mathrm{ACER}}
+\newcommand{\mask}{\mathrm{APCER}_{\mathrm{3D}}}
+\newcommand{\tabsetup}{\centering\footnotesize\renewcommand{\arraystretch}{1.15}}
+\newcommand{\student}[3]{%
+  \makebox[.32\textwidth][c]{%
+    \begin{tabular}[t]{@{}c@{}}
+      \large #1\\[1pt]
+      \small ID - #2\\[0pt]
+      \small #3\\[0pt]
+      \small BRAC University, Dhaka
+    \end{tabular}}}
+\newcommand{\heading}[1]{\textbf{#1}\enspace}
+\begin{document}
+\title{Face Liveness Detection with 3D-Mask Rejection\\on CelebA-Spoof}
+\author{%
+\IEEEauthorblockN{%
+  \student{Promit Dey Sarker Arjan}{24141134}{promit.dey.sarker@g.bracu.ac.bd}%
+  \student{Shamiha Ahmed}{22201037}{shamiha.ahmed@g.bracu.ac.bd}%
+  \student{MD. Eftihaz Hossain Miah}{23101009}{eftihaz.hossain.miah@g.bracu.ac.bd}}
+\IEEEauthorblockN{\rule{0pt}{20pt}%
+  \student{Nandini Das Jhumu}{23101196}{nandini.das.jhumu@g.bracu.ac.bd}%
+  \student{Shibly Nomany Khan}{24101307}{shibly.nomany.khan@g.bracu.ac.bd}}
+\IEEEauthorblockA{\rule{0pt}{18pt}CSE425 / EEE474 \enspace Neural Networks \enspace \textbar \enspace Instructor: Moin Mostakim}}
+\maketitle
+
+\begin{abstract}
+A face liveness detector can have a low average error while accepting a substantial fraction of a rare attack type. We measure this risk for three-dimensional (3D) masks using 20,499 images from CelebA-Spoof, split by subject identity. A three-block convolutional neural network with 36,129 trainable parameters assigns a live score to a single RGB crop. We minimized average classification error rate (ACER) on validation data, selecting epoch 30 and a threshold of 0.549. On 6,000 held-out images, the bona fide presentation classification error rate (BPCER) was 10.912\%, the pooled attack presentation classification error rate (APCER) was 29.504\%, and ACER was 20.208\%. The detector accepted 51 of 306 labeled 3D masks, giving a mask APCER of 16.667\% and a rejection rate of 83.333\%. Print and replay APCER reached 28.509\% and 36.066\%, respectively. Grad-CAM maps for four borderline live rejections and four borderline mask acceptances highlight hairlines, headwear, mask folds and crop boundaries. Most errors fell farther from the threshold than these examples. The results quantify the distinct risks of rejecting a live user and accepting a mask under one fixed decision rule.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Face presentation attack detection, 3D masks, liveness detection, convolutional neural networks, Grad-CAM.
+\end{IEEEkeywords}
+
+\section{Introduction}
+A camera can capture a recognizable face from a printed photograph, a screen or a shaped mask. A face recognizer estimates whose face appears in the image. A presentation attack detector asks whether the camera is observing a bona fide presentation. These decisions can disagree. For example, a photograph may preserve enough identity information for a match even though the enrolled person is absent.
+
+The attacks differ in the evidence they leave in a single image. A printed sheet may introduce texture or sharp edges. A display can change the apparent contrast and sampling of the original face. A mask can retain a three-dimensional outline and can place openings near the eyes. Rejecting a visibly flat surface therefore solves only part of the problem. At the same time, ordinary shadows, headwear and pose can create strong edges on genuine faces.
+
+A second difficulty concerns how performance is summarized. Each attack family contributes to the pooled error in proportion to its frequency. In the test sample examined here, only 306 of 4,213 attacks are labeled 3D masks. A system could make many more mistakes on that small group with little movement in the aggregate measure. Conversely, assuming in advance that masks must cause the greatest difficulty would overlook failures on common screen presentations. Both possibilities call for a comparison at a common operating point.
+
+We use the presentation attack detection (PAD) terminology of ISO/IEC 30107-3~\cite{iso} and evaluate a compact model on CelebA-Spoof~\cite{celeb}. This is a controlled, image-level course experiment. Each image has one binary training target. Attack subtypes are available for auditing and analysis. A shared model and a single validation-selected threshold let us compare the errors under the same acceptance rule.
+
+\subsection{Research Questions}
+\heading{RQ1.}How often does the detector reject bona fide images and accept attacks at its frozen threshold? How do these rates change together as the threshold varies?
+
+\heading{RQ2.}What fraction of labeled 3D masks does the detector accept? How does that fraction compare with print and replay attacks on the same test split?
+
+\heading{RQ3.}Which failures remain after freezing the decision rule? What spatial evidence accompanies rejected live faces and accepted 3D masks, and how typical are the illustrated errors?
+
+\subsection{Scope of the Evaluation}
+We separate threshold selection from error analysis. The validation split selects the weights and threshold. One forward pass over the test set supplies the scores for all tables, curves and illustrated decisions. We retain individual error counts so a reader can reconstruct each reported rate. The evaluation uses only the supplied public research corpus. It involves no new facial recordings, identity matching or interaction with a deployed access-control system.
+
+\section{Related Work}
+\subsection{How the Test Protocol Shapes the Question}
+The PAD testing framework in ISO/IEC 30107-3~\cite{iso} distinguishes errors on bona fide presentations from errors on attacks. This separation matters when the number of attacks differs sharply from the number of genuine samples. A system that rejects every input will accept no attacks while denying access to every genuine user. A single accuracy value can obscure this behavior. We retain both conditional rates, use their mean for model selection as specified by the course, and report the denominators for each attack family. This use of the metrics does not establish formal standards compliance.
+
+Chingovska, Anjos and Marcel~\cite{replay} examined local binary patterns on Replay-Attack, which includes printed photographs and still or moving content displayed on screens. Local comparisons between neighboring pixels offer a way to detect texture introduced when a face is printed or displayed and then recaptured. An important question is whether the same texture survives a change of medium. A pattern associated with one display or lighting condition may have little value on another.
+
+Zhang et al.~\cite{casia} varied image quality and included warped photographs, cut photographs and video attacks in CASIA-FASD. A bent photograph changes the apparent shape of the surface. A cut photograph changes which parts of the image belong to the presentation instrument. These examples motivate keeping print and paper-cut samples separate in the analysis. Grouping them together would conceal differences between a photograph, a cut-out region and a larger cut-out that extends beyond the face.
+
+\subsection{Why Masks Need a Separate Denominator}
+Erdogmus and Marcel~\cite{mad} studied face recognition and spoof detection with three-dimensional masks in 3DMAD. The geometry of a mask weakens a simple rule based on whether the surface is flat. Depth can provide useful information, but the presence of facial relief alone cannot establish liveness. Jia, Guo and Xu~\cite{survey} surveyed mask presentation attacks and countermeasures across acquisition methods. Their treatment highlights a further distinction between the broad label of a 3D mask and the physical properties of particular instruments. An error rate measured on one collection of masks has a limited interpretation when the material or construction changes.
+
+The Wide Multi-Channel Presentation Attack database (WMCA) supports comparisons using color, depth, infrared and thermal information. George et al.~\cite{wmca} examined how several channels can complement one another in a convolutional detector. Two presentations with similar visible appearance may differ in another channel. Our data supply only a single RGB crop to the model. Any evidence about surface shape or material must therefore come indirectly from the recorded appearance.
+
+There is also a temporal alternative. Liu, Lan and Yuen~\cite{pulse} studied correspondence between remote photoplethysmography signals for 3D-mask detection. Relationships between signals over time can provide evidence unavailable from a single frame. A sequence-based detector and a still-image classifier have different observation units and different inputs. Their error rates cannot establish a ranking without a shared protocol.
+
+\subsection{Learning Spatial Evidence}
+Atoum et al.~\cite{atoum} combined local patch evidence and an estimated depth map. The two streams address different scales. A patch can preserve fine texture while a depth prediction constrains the spatial organization of the whole face. Liu, Jourabloo and Liu~\cite{aux} investigated auxiliary supervision using spatial depth and temporal physiological signals. Such additional targets can guide the learning process toward cues that are difficult to specify through a single binary target.
+
+Chen et al.~\cite{chen} approached mask detection with conventional and central-difference convolution streams. Their design explicitly represents local intensity differences alongside appearance. This distinction is useful when interpreting our simpler network. A high response along an edge might accompany a mask seam, but the same image contains many natural intensity transitions. The object or surface that produced a transition remains an open question.
+
+CelebA-Spoof provides rich annotations for analyzing attack media and capture conditions~\cite{celeb}. Its auxiliary labels make it possible to separate two uses of supervision. A study can pass attributes into model training, or it can reserve them for inspecting the behavior of a binary model. We take the latter approach for attack subtypes. We use gradient-weighted class activation mapping (Grad-CAM)~\cite{cam} to localize positive support for individual decisions and interpret the maps alongside the corresponding crops.
+
+\subsection{Study Gap}
+The practical question for this experiment is what a small RGB classifier misses when the training objective treats every attack alike. We compare 3D masks with print and replay under one frozen threshold and retain the pooled error alongside the 3D-mask error. Linking those counts to specific mistakes also tests whether the examples closest to the decision boundary describe the larger set of failures.
+
+\section{Data and Evaluation Protocol}
+\subsection{Why We Selected CelebA-Spoof}
+RQ2 requires a comparison of print, replay and 3D masks using the same model and threshold. Replay-Attack~\cite{replay} and CASIA-FASD~\cite{casia} cover print and replay attacks but lack a labeled 3D-mask class. Conversely, 3DMAD~\cite{mad} focuses on masks. Combining these corpora would make it difficult to distinguish an effect of the attack medium from a difference in the cameras or collection procedures.
+
+WMCA~\cite{wmca} also covers several attack types. For our single-frame RGB experiment, CelebA-Spoof~\cite{celeb,release} provided the combination we needed in one release. Subject identifiers let us separate people across splits, supplied boxes defined the input crops, and explicit subtype labels let us distinguish paper cutouts from 3D masks. After preparing the crops locally, we could transfer a compact sample to free Google Colab. The instructor approved the 20,499-image subset and the inclusion of 3D masks in both pooled and separate attack error rates.
+
+\subsection{Corpus and Unit of Analysis}
+The published CelebA-Spoof corpus contains 625,537 images of 10,177 subjects and describes an 8:1:1 split by subject~\cite{celeb}. The intra-test annotation files available to us provided training and test lists. We reserved validation identities from the training list before sampling. The results below describe this reduced protocol. Direct comparisons with the full benchmark would require matching the splits and sampling rules.
+
+One labeled still image is one presentation in our analysis. Several images can belong to the same subject. The number of images therefore exceeds the number of distinct identities. A replay label identifies the presentation medium even though the network receives no video sequence. Similarly, a 3D-mask label identifies a corpus category. The annotation does not justify assigning a specific material to a mask.
+
+\begin{table}[!t]
+\caption{Identity-disjoint sample for RQ1--RQ3. Masks form a subset of attacks. Counts refer to images except for IDs.}
+\label{tab:splits}\tabsetup
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Split & IDs & Live & Attacks & 3D masks & Total\\\midrule
+Training & 5,754 & 3,932 & 8,067 & 1,044 & 11,999\\
+Validation & 828 & 825 & 1,675 & 198 & 2,500\\
+Test & 941 & 1,787 & 4,213 & 306 & 6,000\\\midrule
+Total & 7,523 & 6,544 & 13,955 & 1,548 & 20,499\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!t]
+\caption{Counts by source subtype after all exclusions. The numeric code is the zero-based label value used for RQ2.}
+\label{tab:types}\tabsetup
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}rllrrr@{}}\toprule
+Code & Family & Subtype & Train & Val. & Test\\\midrule
+0 & Bona fide & Live & 3,932 & 825 & 1,787\\\midrule
+1 & Print & Photo & 847 & 201 & 312\\
+2 & & Poster & 711 & 158 & 496\\
+3 & & A4 & 835 & 130 & 560\\\midrule
+4 & Paper cut & Face mask & 813 & 151 & 378\\
+5 & & Upper body mask & 747 & 132 & 544\\
+6 & & Region mask & 801 & 171 & 336\\\midrule
+7 & Replay & PC & 700 & 175 & 546\\
+8 & & Pad & 762 & 169 & 335\\
+9 & & Phone & 807 & 190 & 400\\\midrule
+10 & 3D mask & 3D mask & 1,044 & 198 & 306\\\midrule
+ & & Total & 11,999 & 2,500 & 6,000\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Label Audit}
+The release describes a 44-entry annotation vector~\cite{release}. Using zero-based indexing, entry 40 records the presentation subtype and entry 43 records the binary flag. We checked both against the source directory. The source flag is zero for live samples. The model uses the opposite polarity, with $y=1$ for live and $y=0$ for attacks. Table~\ref{tab:types} follows the attack families in Fig.~3 of the corpus paper~\cite{celeb}. In particular, a paper face mask (code 4) belongs to the paper-cut group. Only code 10 contributes to the 3D-mask denominator.
+
+The training file contained 494,405 entries. For 2,022 images in live directories, both the subtype and binary flag indicated a PC replay. Excluding these ambiguous entries removed 0.409\% of the training list and left 492,383 entries. We retained neither a corrected version nor a second copy of those records. All 67,170 test entries passed the label check. Applying the same checks to both lists avoids treating a folder name as conclusive when the underlying annotations disagree.
+
+\subsection{Identity Separation and Sampling}
+We normalized numeric subject identifiers to remove leading zero differences. Three identifiers occurred in both source lists. We kept their test membership and excluded their 216 eligible training entries before sampling. This left 492,167 training-source images from 8,189 eligible identities. With random seed 425, we shuffled the sorted IDs and held out 910 of them for validation. The other 7,279 formed the training pool. An identity assigned to validation carried all of its eligible live and attack records with it.
+
+The resulting pools contained 437,520 training images, 54,647 validation images and 67,170 test images. We sampled uniformly without replacement from each sorted pool, using seeds 525, 526 and 527 in that order. The caps were 12,000, 2,500 and 6,000. We did not set a quota for any attack family. A subject with many images could contribute more than a subject with few images, so these estimates weight presentations rather than subjects equally.
+
+\subsection{Verifying the Images Seen by the Model}
+An identity check can miss a repeated image filed under different IDs. To test for exact repeats at the model input, we hashed the bytes of each resized RGB crop with SHA-256. For matches across splits we kept test membership first, then validation, then training. One training live crop exactly matched a validation crop. We omitted the training copy without replacing it. Three further repeated crops occurred entirely within training and remained in the sample.
+
+Reopening the packed data and recomputing the intersections yielded zero shared subject IDs and zero identical crops for each pair of splits. Table~\ref{tab:splits} gives the resulting counts. These checks address two distinct leakage mechanisms. They cannot detect an incorrectly labeled identity or every visually similar image after compression or rescaling.
+
+\section{Method}
+\subsection{Algorithm 1: Crop and Score}
+For an input of width $W$ and height $H$, the supplied box is an origin $(x,y)$ and size $(w,h)$ on a $224\times224$ reference grid. We multiply horizontal coordinates by $W/224$ and vertical coordinates by $H/224$. The crop uses the floor of the scaled upper-left coordinates and the ceiling of the scaled lower-right coordinates, clipped to the image. Bilinear interpolation resizes the crop to $112\times112$ RGB pixels. Division by 255 puts each channel in $[0,1]$. The same geometric preprocessing applies to all splits.
+
+During training each crop has a 0.5 probability of horizontal reflection. An independent brightness multiplier drawn uniformly from $[0.9,1.1]$ scales all channels of the image, followed by clipping to $[0,1]$. These transformations leave the binary label unchanged. Validation and test crops receive neither transformation. The classifier has no input for subject ID, attack code, device, or filename.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.98\textwidth]{model.pdf}
+\caption{Algorithm 1. The spatial dimensions shown for each block follow pooling. The third pooled tensor is flattened in channel-first order before the linear layer. The threshold is applied only after scoring.}
+\label{fig:model}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{CNN used for all research questions. Each convolution includes a bias per output channel. Shapes omit the batch axis.}
+\label{tab:net}\tabsetup
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcrr@{}}\toprule
+Operation & Output $(C,H,W)$ & Weights & Biases\\\midrule
+RGB input & $3\times112\times112$ & 0 & 0\\
+Conv. 1 + ReLU & $16\times112\times112$ & 432 & 16\\
+Max pool 1 & $16\times56\times56$ & 0 & 0\\
+Conv. 2 + ReLU & $32\times56\times56$ & 4,608 & 32\\
+Max pool 2 & $32\times28\times28$ & 0 & 0\\
+Conv. 3 + ReLU & $64\times28\times28$ & 18,432 & 64\\
+Max pool 3 & $64\times14\times14$ & 0 & 0\\
+Flatten & 12,544 & 0 & 0\\
+Linear & 1 & 12,544 & 1\\
+Sigmoid & 1 & 0 & 0\\\midrule
+Total & 36,129 entries & 36,016 & 113\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Network and Parameter Count}
+The network in Fig.~\ref{fig:model} starts from random weights. Each convolution uses a $3\times3$ kernel, unit stride and one pixel of padding. ReLU sets negative responses to zero. Max pooling with a $2\times2$ window and stride two halves the height and width. If $p_0$ is the normalized input and $k\in\{1,2,3\}$, the three blocks compute
+\begin{align}
+ h_k &= \operatorname{ReLU}(W_k * p_{k-1}+b_k),\\
+ p_k &= \operatorname{MaxPool}_{2\times2}(h_k).
+\end{align}
+The output channel counts are 16, 32 and 64. Flattening $p_3$ gives $v\in\mathbb{R}^{12544}$. The linear head and sigmoid produce the logit $z$ and live score $s$,
+\begin{equation}
+ z=w^\top v+b,\qquad s=\frac{1}{1+\exp(-z)}.
+ \label{eq:score}
+\end{equation}
+An image is accepted as live when $s\geq\tau$. This score orders presentations by model output. We have not established that a score of 0.8, for example, corresponds to an 80\% probability of liveness.
+
+A convolution from $C_\mathrm{in}$ to $C_\mathrm{out}$ channels contributes $(9C_\mathrm{in}+1)C_\mathrm{out}$ entries. The three convolutions contribute 448, 4,640 and 18,496 parameters. The linear head adds 12,544 weights and one bias. Their sum is 36,129, consistent with the tensor sizes in the saved checkpoint and Table~\ref{tab:net}. The head assigns a separate coefficient to each spatial position in each channel. This property is relevant when interpreting the coarse activation maps below.
+
+\subsection{Algorithm 2: Optimize and Freeze}
+For a minibatch of $B$ examples, the training objective is mean binary cross-entropy,
+\begin{equation}
+ \mathcal{L}=-\frac{1}{B}\sum_{i=1}^B
+ \left[y_i\log s_i+(1-y_i)\log(1-s_i)\right].
+ \label{eq:loss}
+\end{equation}
+The implementation evaluates the equivalent expression from logits using PyTorch's \texttt{BCEWithLogitsLoss} for numerical stability. It uses Adam~\cite{adam} with a learning rate of 0.001 and a batch size of 64. All training images enter once per epoch in shuffled order, including the final partial batch. Every attack has target zero, so a mask error does not receive an extra weight in the training loss.
+
+After each epoch the model scores all 2,500 validation images without gradients. For each candidate in $\mathcal{T}=\{k/1000\mid k=0,\ldots,1000\}$, we count false rejections and false acceptances. The model searches for the lowest validation ACER as defined below. Multiplying that rate by twice the product of the two class counts gives the integer cost
+\begin{equation}
+ C(t)=N_{\mathrm{attack}}\,\mathrm{FR}(t)+N_{\mathrm{live}}\,\mathrm{FA}(t).
+ \label{eq:cost}
+\end{equation}
+This avoids floating-point ambiguity when comparing equal error counts. When several thresholds minimize $C$, we choose the one nearest 0.5. An equal distance favors the larger threshold. Across epochs, only a strict improvement replaces the saved model, so a tie retains the earlier epoch.
+
+The stopping rule allows ten consecutive epochs without improvement and at most 30 epochs in total. A checkpoint stores the weights and threshold from the same validation epoch. Once training ends, the procedure saves the checkpoint digest, validation history, threshold and configuration before initiating test scoring. The seed is 425. Epoch $e$ uses seed $425+e$ for training order and augmentation.
+
+\subsection{Algorithm 3: Count Errors by Presentation Type}
+For any split, let $\mathcal{L}_0$ index its bona fide presentations and $\mathcal{A}$ index its attacks. A subset $\mathcal{A}_g$ contains the attacks of family $g$. Write $N_{\mathrm{live}}=|\mathcal{L}_0|$, $N_{\mathrm{attack}}=|\mathcal{A}|$ and $N_g=|\mathcal{A}_g|$. At threshold $t$, we count
+\begin{align}
+ \mathrm{FR}(t)&=\sum_{i\in\mathcal L_0}\mathbf{1}[s_i<t],\\
+ \mathrm{FA}_g(t)&=\sum_{i\in\mathcal A_g}\mathbf{1}[s_i\geq t],\qquad
+ \mathrm{FA}(t)=\sum_g\mathrm{FA}_g(t).
+\end{align}
+The four attack families form a disjoint partition. We pool all attacks, including 3D masks, and also retain their individual denominators. The course metrics are
+\begin{align}
+ \bp(t)&=\mathrm{FR}(t)/N_{\mathrm{live}},\\
+ \ap(t)&=\mathrm{FA}(t)/N_{\mathrm{attack}},\\
+ \ac(t)&=\tfrac12\left[\bp(t)+\ap(t)\right],\\
+ \mask(t)&=\mathrm{FA}_{\mathrm{3D}}(t)/N_{\mathrm{3D}}.
+\end{align}
+The mask rejection rate is $1-\mask(t)$. Print, paper cut and replay use the same family-specific definition. A mask contributes once to the pooled denominator. Reporting the mask row separately does not count it twice.
+
+\begin{figure*}[!t]
+ \centering\includegraphics[width=.97\textwidth]{training.pdf}
+ \caption{Optimization and validation over 30 epochs. The validation loss reached its minimum at epoch 27. Validation ACER reached its minimum at epoch 30. The right panel uses the validation threshold of each epoch. No test scores entered this choice.}
+ \label{fig:training}
+\end{figure*}
+
+\subsection{One Test Pass and Error Localization}
+The test procedure verifies the saved checkpoint against its digest and writes a marker containing the run signature, threshold and weight digest. It then scores the test images once. It reuses the cached predictions for the descriptive threshold sweep. A completed run reads this cache on subsequent calls. An interrupted evaluation with a start marker but no completed cache causes the procedure to stop.
+
+For RQ3 we use the last convolutional activation after ReLU and before the final pool. Let $A^k$ be channel $k$ of this $64\times28\times28$ tensor. We compute gradients of $u=z$ for an accepted image and $u=-z$ for a rejected image. The two choices orient Grad-CAM~\cite{cam} toward the predicted decision. We form
+\begin{align}
+ \alpha_k &=\frac{1}{28^2}\sum_{i,j}\frac{\partial u}{\partial A^k_{ij}},\\
+ H_{ij}&=\operatorname{ReLU}\left(\sum_k\alpha_k A^k_{ij}\right).
+\end{align}
+The gradients use the same forward pass as the scores. We divide each map by its own maximum, with a lower bound of $10^{-12}$ on the divisor. A bright region indicates positive support under this construction. Its intensity is relative to that image.
+
+Among genuine rejections and accepted masks separately, we ranked mistakes by $|s-\tau|$ and retained the first four per group. Ties use the saved test order. This fixed rule gives an interpretable sample of borderline decisions. To check representativeness, we also examine the score distributions of all mistakes within these two classes.
+
+\section{Experiments and Results}
+\subsection{Validation and Checkpoint Selection}
+The run used a Tesla T4 on Google Colab and PyTorch 2.14.1 with CUDA support. Training reached the epoch limit. The tenth consecutive non-improving epoch never occurred. The minimum validation ACER was 6.042\% at epoch 30 with $\tau=0.549$. The selected checkpoint rejected 46 of 825 validation live images and accepted 109 of 1,675 validation attacks. These yield a BPCER of 5.576\% and an APCER of 6.507\%. Substitution into (\ref{eq:cost}) gives 166,975, matching the stored selection cost.
+
+\begin{table}[!t]
+\caption{RQ1. Validation history and threshold selection. Both losses use (\ref{eq:loss}). The last row gives the frozen checkpoint.}
+\label{tab:history}\tabsetup
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}rrrrr@{}}\toprule
+Epoch & Train loss & Val. loss & $\tau$ & Val. ACER (\%)\\\midrule
+1 & 0.45248 & 0.40094 & 0.581 & 15.500\\
+10 & 0.21803 & 0.22320 & 0.606 & 9.559\\
+20 & 0.15108 & 0.18094 & 0.271 & 6.838\\
+27 & 0.11888 & 0.15894 & 0.378 & 6.284\\
+28 & 0.11849 & 0.17654 & 0.443 & 6.223\\
+29 & 0.11381 & 0.18397 & 0.144 & 6.915\\
+\textbf{30} & \textbf{0.10469} & \textbf{0.17116} & \textbf{0.549} & \textbf{6.042}\\\bottomrule
+\end{tabular*}
+\end{table}
+
+Fig.~\ref{fig:training} and Table~\ref{tab:history} illustrate why the selection rule matters. Epoch 27 produced the lowest validation loss, 0.15894. At its own threshold, that checkpoint rejected 50 live images and accepted 109 attacks. Epoch 30 reduced the live rejections by four while accepting the same number of attacks. The resulting improvement in ACER is consistent with the objective even though validation loss increased. Cross-entropy changes with score magnitude, whereas ACER at a threshold depends only on which side each score occupies.
+
+\subsection{RQ1: Performance at the Frozen Threshold}
+The primary test run used the epoch-30 weights and threshold without modification. Table~\ref{tab:cm} gives the complete confusion matrix. Of 1,787 live images, 1,592 reached the acceptance threshold. Of 4,213 attacks, 2,970 fell below it. Thus, the classifier made 4,562 correct decisions and 1,438 errors. The corresponding accuracy was 76.033\%.
+
+\begin{table}[!t]
+\caption{RQ1. Test confusion matrix at $\tau=0.549$. Rows give the true class and columns give the detector decision.}
+\label{tab:cm}\tabsetup
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Actual class & Reject as attack & Accept as live & Total\\\midrule
+Attack & 2,970 & 1,243 & 4,213\\
+Bona fide & 195 & 1,592 & 1,787\\\midrule
+Total & 3,165 & 2,835 & 6,000\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!t]
+\caption{RQ1. Conditional error rates at the same operating point. Differences use unrounded values in percentage points.}
+\label{tab:gap}\tabsetup
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Metric & Validation (\%) & Test (\%) & Difference (pp)\\\midrule
+BPCER & 5.576 & 10.912 & $+5.336$\\
+APCER & 6.507 & 29.504 & $+22.996$\\
+ACER  & 6.042 & 20.208 & $+14.166$\\\bottomrule
+\end{tabular*}
+\end{table}
+
+The test BPCER was $195/1787=10.912\%$. The pooled APCER was $1243/4213=29.504\%$. Their arithmetic mean was 20.208\% (Table~\ref{tab:gap}). The fraction of incorrect decisions over all 6,000 presentations was 23.967\%. These two summaries differ because ACER gives equal weight to the two conditional rates, whereas the overall error fraction gives greater weight to attacks in this sample.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.97\textwidth]{tradeoff.pdf}
+\caption{RQ1. Left, BPCER against pooled APCER over 1,001 thresholds using the saved test scores. The dot marks the sole operating point selected on validation. Right, cumulative score distributions with a vertical line at the same threshold. The mask curve describes a subset of all attacks.}
+\label{fig:curve}
+\end{figure*}
+
+\subsection{RQ1: Trade-off Across the Score Range}
+As the threshold increases, fewer attacks reach it and more live images fall below it. The left panel of Fig.~\ref{fig:curve} traces this trade-off. The frozen point lies at 29.504\% attack acceptance and 10.912\% live rejection. The curve describes what the recorded scores imply across the grid. It was computed after the primary test and does not supply a replacement operating point.
+
+The right panel gives another view of the same decisions. At the vertical line, the proportion of live scores below the threshold equals BPCER. For attacks, the proportion on or above the threshold equals APCER. The median live score was 0.995, compared with 0.149 across attacks and 0.049 for 3D masks. These medians show separation in the middle of each distribution. They do not describe the high-scoring attack tail. For example, although at least half of the masks received very low scores, 51 reached the live side of the threshold.
+
+\subsection{RQ2: Attack Families and Subtypes}
+Table~\ref{tab:groups} gives the four attack families under the frozen decision rule. Among 306 type-10 presentations, the network accepted 51 and rejected 255. Mask APCER was therefore $51/306=16.667\%$, and mask rejection was $255/306=83.333\%$. The mask acceptance rate was 11.842 percentage points below print and 19.399 points below replay. Each additional mask error in a sample of this size changes the mask rate by approximately 0.327 percentage points.
+
+\begin{table}[!t]
+\caption{RQ2. Attack acceptance by family. The last row pools the four disjoint families by presentation count.}
+\label{tab:groups}\tabsetup
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Family & Total & Accepted & Rejected & APCER (\%)\\\midrule
+Print & 1,368 & 390 & 978 & 28.509\\
+Paper cut & 1,258 & 340 & 918 & 27.027\\
+Replay & 1,281 & 462 & 819 & 36.066\\
+\textbf{3D mask} & \textbf{306} & \textbf{51} & \textbf{255} & \textbf{16.667}\\\midrule
+All attacks & 4,213 & 1,243 & 2,970 & 29.504\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!t]
+\caption{RQ2. Subtypes within the families in Table~\ref{tab:groups}. These rows partition the same 4,213 test attacks.}
+\label{tab:sub}\tabsetup
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrr@{}}\toprule
+Family & Subtype & Total & Accepted & APCER (\%)\\\midrule
+Print & Photo & 312 & 53 & 16.987\\
+ & Poster & 496 & 115 & 23.185\\
+ & A4 & 560 & 222 & 39.643\\\midrule
+Paper cut & Face mask & 378 & 83 & 21.958\\
+ & Upper body mask & 544 & 228 & 41.912\\
+ & Region mask & 336 & 29 & 8.631\\\midrule
+Replay & PC & 546 & 315 & 57.692\\
+ & Pad & 335 & 75 & 22.388\\
+ & Phone & 400 & 72 & 18.000\\\midrule
+3D mask & 3D mask & 306 & 51 & 16.667\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!t]
+\centering\includegraphics[width=.99\columnwidth]{shares.pdf}
+\caption{RQ2. Composition of the 4,213 test attacks and the 1,243 falsely accepted attacks. Each series sums to 100\% before rounding. The bars show composition, distinct from the family error rates in Table~\ref{tab:groups}.}
+\label{fig:shares}
+\end{figure}
+
+The replay family illustrates how aggregation changes the interpretation. Table~\ref{tab:sub} shows that PC presentations account for 546 of 1,281 replays (42.6\%) and 315 of 462 replay errors (68.2\%). Pad and phone attacks have much lower acceptance rates. The PC result affects the whole experiment because this single subtype contributes about a quarter of all 1,243 false acceptances. A replay average alone would leave the scale of that concentration unclear.
+
+There is also considerable variation within the other families. A4 prints account for 222 of 390 accepted prints. In the paper-cut family, upper body masks have an acceptance rate of 41.912\%, compared with 8.631\% for region masks. The experiment did not hold the device, lighting or subject constant across these categories. The observed differences describe performance on the available strata and cannot isolate a causal effect of the presentation medium.
+
+Fig.~\ref{fig:shares} compares the composition of the attack pool with the composition of its errors. Replay contributes 37.2\% of all accepted attacks, above its 30.4\% share of presentations. The opposite holds for 3D masks, which contribute 4.1\% of accepted attacks and 7.3\% of attack images. The pooled rate consequently exceeds the mask-specific rate in this experiment.
+
+\section{Failure Analysis}
+\subsection{RQ3: Which Errors Remain?}
+Both errors remain at the frozen threshold. The 195 rejected live images outnumber the 51 accepted 3D masks. The relative risk within each category gives a different answer. The detector accepted one in six masks, compared with rejecting about one in nine live images. The 5.755 percentage point difference reflects two distinct conditional rates. It cannot tell us how often a mask would appear in a real stream of users.
+
+Table~\ref{tab:examples} links the eight illustrated errors to their live scores. Each signed margin is $s-\tau$. A negative margin denotes rejection. For each map we divide the 28 rows and columns into consecutive groups of 10, 9 and 9, producing nine regions. We report the region with the highest mean activation and, separately, the region containing the brightest point. Directions are from the viewer's perspective. These two summaries differ in four of the eight cases. A thin, bright ridge can produce a smaller regional mean than a broader, weaker response.
+
+\begin{table}[!t]
+\caption{RQ3. The four nearest errors of each kind. L denotes a rejected live image and M an accepted mask. The last two columns refer to the same map.}
+\label{tab:examples}\tabsetup
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrll@{}}\toprule
+ID & Score & $s-0.549$ & Highest mean & Brightest point\\\midrule
+L1 & 0.54533 & $-0.00367$ & Upper right & Upper right\\
+L2 & 0.54490 & $-0.00410$ & Upper right & Middle right\\
+L3 & 0.54109 & $-0.00791$ & Upper left & Upper left\\
+L4 & 0.53819 & $-0.01081$ & Upper middle & Upper middle\\\midrule
+M1 & 0.56905 & $+0.02005$ & Upper left & Upper left\\
+M2 & 0.58217 & $+0.03317$ & Lower right & Center\\
+M3 & 0.59203 & $+0.04303$ & Lower right & Upper left\\
+M4 & 0.59700 & $+0.04800$ & Lower middle & Middle left\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[trim=0 26bp 0 0,clip,width=.85\textwidth]{map-live.png}
+\caption{RQ3. Grad-CAM maps for rejected bona fide presentations L1--L4. Each map is normalized separately. The original images are omitted from this version.}
+\label{fig:live}
+\end{figure*}
+
+\subsection{Four Live Faces Rejected}
+All four live cases have their highest regional mean in the top row of the grid (Fig.~\ref{fig:live}). Inspection of the corresponding crops helps distinguish a response along a facial feature from one along an accessory.
+
+\heading{L1.}The face is nearly frontal. A curved band follows the transition from hair to forehead, particularly toward the upper right. Both eyes and much of the smiling mouth have relatively weak responses. The score falls only 0.00367 below the operating point. This is the closest live error, and its strongest response follows a natural texture boundary.
+
+\heading{L2.}The profile places the nose close to the right edge of the crop. A band above the visible eye contributes to the high average in the upper-right region. A smaller, sharper response follows the tip of the nose, with a further band near the chin. The location of the maximum and the wider distribution together suggest that the profile and framing deserve attention when investigating this error.
+
+\heading{L3.}The most distinct response runs along the underside of a dark cap across the forehead. Much of the lower face has little activation. This example gives the clearest spatial correspondence between an accessory and the rejection map. It does not tell us how the same face would score without the cap.
+
+\heading{L4.}A horizontal response coincides with the headwear above the eyes. The map also highlights a bright area on the nose and a patch of pale background at the lower right. The simultaneous responses make it difficult to attribute the rejection to a single feature. L3 and L4 together motivate checking the effect of headwear on a separately labeled sample.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[trim=0 26bp 0 0,clip,width=.85\textwidth]{map-mask.png}
+\caption{RQ3. Grad-CAM maps for accepted type-10 masks M1--M4, with positive support for the live decision. The original images are omitted from this version.}
+\label{fig:mask}
+\end{figure*}
+
+\subsection{Four 3D Masks Accepted}
+Three of the four masks have their highest regional mean in the bottom row (Fig.~\ref{fig:mask}). The crops show folds and joins that a viewer can see even though the classifier gave each presentation a live score above 0.549.
+
+\heading{M1.}A horizontal join crosses the forehead, and folds are visible around the nose. The main response lies at the upper-left boundary between the face and its surroundings. The central portion of the forehead join is comparatively quiet. M1 is the only selected mask with the highest mean in the top row.
+
+\heading{M2.}A localized response coincides with a vertical fold beside the nose. A broader band follows the lower-right jaw outline. The brightest point lies in the central grid cell, while the highest mean lies at the lower right. A visible fold can therefore coincide with positive support for a live decision. Detection of the physical material cannot be inferred from this association.
+
+\heading{M3.}The eye areas, an angular opening around the nose and the outer edges all receive activation. The sharpest point is near the left edge in the upper part of the image. The highest regional mean lies at the lower right. Reducing the map to its winning region would omit most of this spatial structure.
+
+\heading{M4.}The cheek outline on the left contains the strongest point. Another band follows the mouth and lower nose. The lower-middle region has a mean activation of 0.12430, only about 0.00156 higher than the middle-left region. The near tie cautions against interpreting the mouth as the sole source of the decision.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.96\textwidth]{mistakes.pdf}
+\caption{RQ3. Score histograms of all errors in the two illustrated categories. Each bin spans 0.05. Orange marks the four examples per panel selected for Grad-CAM. The dashed line is the frozen threshold. The vertical scales reflect different numbers of errors.}
+\label{fig:mistakes}
+\end{figure*}
+
+\subsection{How Representative Are the Examples?}
+All eight illustrated mistakes fall within 0.05 of the threshold. The saved scores allow a check of that selection effect without further inference. We use 0.05 as a descriptive distance from the original operating point. The decisions remain unchanged.
+
+Fig.~\ref{fig:mistakes} shows that only 12 of 195 rejected live images and four of 51 accepted masks fell in this band. The other 183 live rejections and 47 mask acceptances were farther away. The median rejected live score was 0.192, far below the illustrated range of 0.538 to 0.545. The median accepted mask score was 0.812, well above the illustrated range of 0.569 to 0.597. Consequently, the panels show how the classifier behaves near its boundary but provide little direct evidence about the spatial patterns in its more distant errors. Only the eight selected maps were retained.
+
+\section{Discussion}
+\subsection{What Pooling Can Hide}
+For fixed attack counts, the pooled APCER can be written as a weighted sum of family rates,
+\begin{equation}
+ \ap=\sum_g \frac{N_g}{N_{\mathrm{attack}}}\,\ap_g.
+ \label{eq:pool}
+\end{equation}
+The weight of 3D masks here is $306/4213=0.07263$. Holding every other family rate fixed, a ten percentage point increase in mask acceptance would raise pooled APCER by about 0.726 percentage points and ACER by only 0.363 points. This arithmetic sensitivity illustrates why a small change in the reported mean could accompany a meaningful change in mask performance. It is a hypothetical calculation at fixed group sizes.
+
+In the measured run, masks actually had the lowest family APCER. Their inclusion pulled the pooled attack error downward. Nevertheless, one mask in six was accepted. The family comparison and the absolute error count answer different questions. The first identifies where this model had more difficulty relative to other media. The second shows the residual risk for a specific attack of interest.
+
+\subsection{Why Did the Validation Result Change on Test?}
+The increase in ACER from validation to test was 14.166 percentage points. The attack error rose by 22.996 points and the bona fide error by 5.336. Since their weights in ACER are equal, roughly 81\% of the increase came from the attack term. This observation directs attention to the attack distribution, although it does not identify the cause of the gap.
+
+One possible explanation is a change in the mix of attack subtypes. For example, PC replays account for 175 of 1,675 validation attacks and 546 of 4,213 test attacks. To assess this possibility descriptively, we kept the recorded test error rate of each subtype and weighted those ten rates by the corresponding validation frequencies from Table~\ref{tab:types}. This direct standardization gives
+\begin{equation}
+ \sum_{j=1}^{10}\frac{N_{j,\mathrm{val}}}{1675}
+ \frac{\mathrm{FA}_{j,\mathrm{test}}}{N_{j,\mathrm{test}}}
+ = 25.764\%.
+ \label{eq:mix}
+\end{equation}
+The result is 3.740 points below the observed pooled test APCER and remains well above the validation APCER of 6.507\%. Under this calculation, variation in the ten subtype frequencies alone is insufficient to reproduce the gap. Equation~(\ref{eq:mix}) is a post hoc diagnostic based on the published counts and fixed decisions. It changes no score, threshold or primary metric.
+
+We cannot isolate differences in lighting, device, pose or subject composition from the available summaries. Selection of the best epoch and threshold on the same validation split can also make its error optimistic. The lower training loss at epoch 30 and the gap in held-out performance warrant caution, but this single run cannot distinguish selection effects from a change in image distribution.
+
+\subsection{Interpreting the Spatial Evidence}
+A visible boundary appears in both categories of failure. In L3 it follows a cap brim. In M2 it follows a fold beside the nose. The gradient targets have opposite signs, so a shared visual description of the two boundaries does not imply a common direction of influence. The useful observation is that spatially concentrated responses occur on both ordinary accessories and physical discontinuities in a mask.
+
+There is a further architectural reason for caution. The final linear layer has a different weight for each pooled location, while Grad-CAM averages gradients over locations within a channel. The resulting overlay can lose information about where the classifier used that feature. The differences between the brightest point and the highest regional mean in L2, M2, M3 and M4 demonstrate a second loss of detail when a map is summarized by a single grid location. A controlled comparison on independent images would be needed to establish whether changes in cropping or headwear actually change the decisions.
+
+\section{Limitations and Consequences}
+\subsection{Coverage and Transfer}
+This evaluation uses one corpus, one training seed and a subset of the available presentations. The held-out identities test a specific form of generalization. They do not constitute a camera-disjoint experiment. A camera or acquisition condition may occur on both sides of an identity split. The results therefore give no direct estimate of cross-camera or cross-corpus performance. A future study could retain the same scoring and selection rules while reserving a separate device or an independently licensed mask corpus for evaluation.
+
+Each still contributes one count, and multiple stills of the same subject may be correlated. The 306 mask images need not correspond to 306 independently constructed masks. Treating every image as an independent trial could understate uncertainty. The reported percentages are descriptive for this sample. Subject-level resampling would require the private identity mapping. The number of independent mask instruments would require additional metadata.
+
+A single RGB frame cannot directly measure temporal physiology, depth or surface temperature. The visual evidence supports hypotheses about the recorded images. It cannot establish performance on other mask materials or verify physical liveness beyond the observed labels. A broader error review would sample across several score ranges and include correct decisions as controls. That work would require a separate analysis plan because the present run retained only eight maps.
+
+\subsection{Consequences of the Two Error Types}
+A false rejection could lock a legitimate user out of a service. A false acceptance could allow a mask to reach a subsequent identity check. Passing the liveness stage alone does not demonstrate that the identity check would accept the presentation. The two consequences carry different costs, and their frequency depends on the population and prevalence of attacks. Minimizing validation ACER gives both conditional errors equal weight. It does not encode these operational costs. No production system was evaluated.
+
+\subsection{Reproducibility and Data Handling}
+The file \texttt{results/metrics.json} contains the primary test measurements. From the project root, the command \texttt{python -m src.table} prints the saved table without a new evaluation. The recorded validation history, per-family counts, model dimensions and descriptive curve support checks of the calculations. The scores, weights and original examples remain in the private run archive. The underlying data are subject to the CelebA-Spoof research agreement~\cite{release}. This version omits the original test images and shows only the corresponding activation maps.
+
+\section{Conclusion}
+At a validation-selected threshold of 0.549, the CNN rejected 83.333\% of labeled 3D masks. It also rejected 195 genuine images and accepted 51 masks. Replay had the highest acceptance rate of the four attack families. PC presentations accounted for more than two thirds of replay errors. The separate mask denominator made it possible to quantify a risk that contributed only 4.1\% of all false acceptances. The largest unresolved question is why attack acceptance increased so sharply on held-out identities. Reweighting by subtype frequencies and inspecting borderline errors narrowed the interpretation, but neither established the cause. Independent capture conditions and a broader selection of error cases are priorities for further evaluation.
+
+\section*{Acknowledgment}
+We thank Moin Mostakim of the Department of Computer Science and Engineering at BRAC University for the CSE425 / EEE474 project specification and for approving the evaluation protocol. We also thank the authors of CelebA-Spoof for making the dataset available for research.
+
+\section*{Team Responsibilities}
+The team assigned project coordination, CNN design and implementation to Promit Dey Sarker Arjan. Shamiha Ahmed was responsible for preparing the crops, checking annotations and separating identities across splits. MD. Eftihaz Hossain Miah was assigned model training, optimization and threshold selection. Nandini Das Jhumu's responsibilities included evaluating the model and plotting error rates. Shibly Nomany Khan's assignments covered related work and the interpretation of Grad-CAM failure cases.
+
+\smallskip
+\noindent\emph{Research tools.} We used AI assistance for code development, analysis of saved outputs and manuscript preparation. The reported measurements come from the recorded Colab run.
+
+
+\IEEEtriggeratref{7}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
